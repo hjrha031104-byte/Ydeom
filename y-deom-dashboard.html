@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KT Y덤 혜택 한눈에 보기</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+                   "Noto Sans KR", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5ea;
+      padding: 36px 24px 28px;
+      text-align: center;
+    }
+    .header-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #3C3489;
+      background: #EEEDFE;
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      font-size: clamp(22px, 5vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1d1d1f;
+      margin-bottom: 8px;
+    }
+    .header-sub {
+      font-size: 14px;
+      color: #6e6e73;
+    }
+    .header-sub strong {
+      color: #3C3489;
+      font-weight: 600;
+    }
+
+    /* ── Page content wrapper ── */
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 20px 0;
+    }
+
+    /* ── Section ── */
+    .section { margin-bottom: 48px; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #aeaeb2;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1d1d1f;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+    .section-header {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ── Grid ── */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .card.featured {
+      border: 2px solid #AFA9EC;
+      background: #fdfcff;
+    }
+
+    /* ── Card header ── */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-best {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #3C3489;
+      background: #EEEDFE;
+      padding: 3px 10px;
+      border-radius: 100px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-best::before { content: "★"; font-size: 10px; }
+
+    .card-tier {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3C3489;
+    }
+    .card-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1d1d1f;
+      letter-spacing: -0.01em;
+    }
+    .card-plans {
+      font-size: 11.5px;
+      color: #6e6e73;
+      line-height: 1.5;
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: #f0f0f5; }
+
+    /* ── Benefit list ── */
+    .benefit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .benefit-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .benefit-label {
+      font-size: 11px;
+      color: #aeaeb2;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .benefit-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1d1d1f;
+    }
+    .benefit-value.highlight { color: #3C3489; }
+
+    /* ── Tags ── */
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 100px;
+    }
+    .tag-purple { background: #EEEDFE; color: #3C3489; }
+    .tag-gray { background: #f0f0f5; color: #aeaeb2; }
+    .tag-green { background: #e8f5e9; color: #2e7d32; }
+    .tag-orange { background: #fff3e0; color: #e65100; }
+
+    /* ── Full-width combination card ── */
+    .combo-card {
+      background: #fff;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      padding: 24px 22px;
+    }
+
+    .combo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    /* Bar comparison */
+    .bar-section { display: flex; flex-direction: column; gap: 20px; }
+    .bar-item { display: flex; flex-direction: column; gap: 8px; }
+    .bar-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bar-name { font-size: 13px; font-weight: 600; color: #1d1d1f; }
+    .bar-amount {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .bar-amount.normal { color: #6e6e73; }
+    .bar-amount.promo  { color: #3C3489; }
+
+    .bar-track {
+      background: #f0f0f5;
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.normal { background: #c7c7cc; width: 65%; }
+    .bar-fill.promo  { background: linear-gradient(90deg, #AFA9EC, #7b74d4); width: 100%; }
+
+    .bar-note { font-size: 11.5px; color: #6e6e73; line-height: 1.6; }
+
+    /* Combo meta section */
+    .combo-meta { display: flex; flex-direction: column; gap: 16px; }
+    .combo-meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .combo-meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aeaeb2;
+    }
+    .combo-meta-value {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1d1d1f;
+      line-height: 1.55;
+    }
+    .combo-meta-value strong { color: #3C3489; font-weight: 700; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+      .combo-grid { grid-template-columns: 1fr; gap: 24px; }
+      .page { padding: 28px 14px 0; }
+      .header { padding: 28px 16px 20px; }
+    }
+    @media (max-width: 480px) {
+      .card { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ──────────── HEADER ──────────── -->
+<header class="header">
+  <div class="header-eyebrow">Y덤 혜택 안내</div>
+  <h1>KT Y덤 혜택 한눈에 보기</h1>
+  <p class="header-sub">대상: <strong>만 34세 이하 5G 고객</strong> (일부 혜택은 연령 조건 상이)</p>
+</header>
+
+<div class="page">
+
+  <!-- ──────────── SECTION 1: 5G 일반 요금제 ──────────── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-label">Section 01</span>
+      <span class="section-title">5G 일반 요금제</span>
+    </div>
+
+    <div class="grid-4">
+
+      <!-- 카드 1: 프리미엄 구간 (최대 혜택) -->
+      <div class="card featured">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">프리미엄 구간</span>
+            <span class="badge-best">최대 혜택</span>
+          </div>
+          <div class="card-price">월 11만~13만원</div>
+          <div class="card-plans">초이스프리미엄 · 초이스스페셜</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value highlight">완전 무제한</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value highlight">최대 200GB</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">스마트기기</span>
+            <div class="tag-row">
+              <span class="tag tag-purple">1회선 무료</span>
+            </div>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">데이터쉐어링</span>
+            <div class="tag-row">
+              <span class="tag tag-purple">1회선 무료</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 2: 스페셜 구간 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">스페셜 구간</span>
+          </div>
+          <div class="card-price">월 8만~10만원</div>
+          <div class="card-plans">스페셜 · 초이스베직 · 베직</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value highlight">완전 무제한</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value highlight">최대 100GB</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">스마트기기</span>
+            <div class="tag-row">
+              <span class="tag tag-purple">1회선 무료</span>
+              <span class="tag tag-orange">또는 50% 할인</span>
+            </div>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">데이터쉐어링</span>
+            <div class="tag-row">
+              <span class="tag tag-gray">미제공</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 3: 심플 구간 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">심플 구간</span>
+          </div>
+          <div class="card-price">월 6만 1천~6만 9천원</div>
+          <div class="card-plans">심플 30GB · 50GB · 80GB · 110GB</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value">2배 최대 220GB<br><span style="font-weight:400;color:#6e6e73;font-size:12px">+ 5Mbps 무제한</span></span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value">최대 40GB</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">스마트기기</span>
+            <div class="tag-row"><span class="tag tag-gray">미제공</span></div>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">데이터쉐어링</span>
+            <div class="tag-row"><span class="tag tag-gray">미제공</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 4: 슬림 구간 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">슬림 구간</span>
+          </div>
+          <div class="card-price">월 3만 7천~5만 8천원</div>
+          <div class="card-plans">5G 슬림 4GB · 8GB · 14GB · 21GB</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value">2배 + 이월<br><span style="font-weight:400;color:#6e6e73;font-size:12px">최대 42GB</span></span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value">최대 30GB</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">스마트기기</span>
+            <div class="tag-row"><span class="tag tag-gray">미제공</span></div>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">데이터쉐어링</span>
+            <div class="tag-row"><span class="tag tag-gray">미제공</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION 2: 요고 모바일 ──────────── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-label">Section 02</span>
+      <span class="section-title">요고 모바일 요금제</span>
+    </div>
+
+    <div class="grid-3">
+
+      <!-- 카드 1: 상위 구간 (최대 혜택) -->
+      <div class="card featured">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">상위 구간</span>
+            <span class="badge-best">최대 혜택</span>
+          </div>
+          <div class="card-price">월 6만 1천~6만 9천원</div>
+          <div class="card-plans">요고 61 · 요고 69</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value highlight">완전 무제한</span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value highlight">2배 최대 140GB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 2: 중위 구간 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">중위 구간</span>
+          </div>
+          <div class="card-price">월 4만~5만 5천원</div>
+          <div class="card-plans">요고 40 · 45 · 50 · 55</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value">2배 최대 400GB<br><span style="font-weight:400;color:#6e6e73;font-size:12px">+ 5Mbps 무제한</span></span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value">최대 40GB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 3: 하위 구간 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-top">
+            <span class="card-tier">하위 구간</span>
+          </div>
+          <div class="card-price">월 3만~3만 8천원</div>
+          <div class="card-plans">요고 30 · 33 · 38</div>
+        </div>
+        <div class="divider"></div>
+        <div class="benefit-list">
+          <div class="benefit-item">
+            <span class="benefit-label">기본 데이터</span>
+            <span class="benefit-value">2배 최대 50GB<br><span style="font-weight:400;color:#6e6e73;font-size:12px">+ 1Mbps 무제한</span></span>
+          </div>
+          <div class="benefit-item">
+            <span class="benefit-label">공유 데이터</span>
+            <span class="benefit-value">최대 25GB</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION 3: Y끼리 무선결합 ──────────── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-label">Section 03</span>
+      <span class="section-title">Y끼리 무선결합 할인</span>
+    </div>
+
+    <div class="grid-1">
+      <div class="combo-card">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#1d1d1f;margin-bottom:4px;">
+              Y덤 고객끼리 뭉치면 더 저렴하게
+            </div>
+            <div style="font-size:13px;color:#6e6e73;">
+              만 19~34세 KT Y덤 고객 <strong style="color:#1d1d1f;">2~5명</strong>이 함께 결합
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag tag-purple">무선결합 전용</span>
+            <span class="tag tag-green">최대 17,000원/월</span>
+          </div>
+        </div>
+
+        <div class="combo-grid">
+
+          <!-- 바 비교 -->
+          <div class="bar-section">
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#aeaeb2;margin-bottom:4px;">
+              할인 비교
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-label-row">
+                <span class="bar-name">일반 할인</span>
+                <span class="bar-amount normal">월 최대 11,000원</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill normal" id="bar-normal"></div>
+              </div>
+              <div class="bar-note">24개월 약정 기준 · 회선당</div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-label-row">
+                <span class="bar-name">프리미엄 프로모션</span>
+                <span class="bar-amount promo">월 최대 17,000원</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill promo" id="bar-promo"></div>
+              </div>
+              <div class="bar-note">
+                월정액 <strong>11만원 이상</strong> 요금제 대상<br>
+                프로모션 기간: 2026.4.1 ~ 2026.9.30
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 메타 정보 -->
+          <div class="combo-meta">
+
+            <div class="combo-meta-item">
+              <span class="combo-meta-label">가입 대상</span>
+              <span class="combo-meta-value">
+                만 <strong>19~34세</strong> KT Y덤 고객<br>
+                <strong>2~5명</strong>이 함께 결합
+              </span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="combo-meta-item">
+              <span class="combo-meta-label">가입 가능 시점</span>
+              <span class="combo-meta-value">
+                신규 가입 · 우수 기기변경 · 재약정 시점부터<br>
+                <strong>다음달 말일</strong>까지 가입 가능
+              </span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="combo-meta-item">
+              <span class="combo-meta-label">주의사항</span>
+              <span class="combo-meta-value" style="color:#6e6e73;font-size:12.5px;">
+                프로모션 할인은 월정액 <strong style="color:#3C3489;">11만원 이상</strong> 요금제에만 적용됩니다.
+                혜택은 요금제 및 약정 조건에 따라 달라질 수 있습니다.
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page -->
+
+<script>
+  // Animate bars on intersection
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.width = entry.target.dataset.width;
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.bar-fill').forEach(el => {
+    const computed = getComputedStyle(el).width;
+    const parent   = el.parentElement.offsetWidth;
+    // read the width set by CSS class, store it, reset to 0, then animate
+    const cssWidth = el.classList.contains('promo') ? '100%' : '65%';
+    el.dataset.width = cssWidth;
+    el.style.width = '0%';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
